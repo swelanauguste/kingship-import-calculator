@@ -1,6 +1,6 @@
 {
   "name": "kingship-import-calculator",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "A private, local-first Chrome extension for Saint Lucia import estimates.",

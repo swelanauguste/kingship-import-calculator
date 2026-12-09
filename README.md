@@ -20,6 +20,14 @@ Requires Chrome 116 or newer. No compilation or `npm install` is needed. After c
 - **Save estimate:** keeps the purchase, breakdown, and a snapshot of the rates used. **Copy** in Saved uses that snapshot; **Recalculate** loads the purchase with your current settings, preserving the saved original. Delete individual entries or export them as JSON. Export is a readable backup; this version has no import/restore interface.
 - **Try example:** loads the supplied IPEVO V4K purchase using your current settings. **Clear purchase** resets the draft without deleting saved estimates or settings.
 
+### Markup and selling prices
+
+Under **Your selling price**, choose **Fixed amount per unit (EC$)** or **Percentage of landed unit cost (%)**, then enter the markup. Leave **No markup** selected for a cost-only estimate.
+
+The calculator first divides the landed shipment cost by quantity and rounds to cents. Fixed markup adds the entered EC$ amount to each unit; percentage markup applies the entered percentage to that landed unit cost and rounds the markup to cents. It shows the suggested unit selling price, total sales at that price, and estimated gross profit (total sales minus the actual shipment cost). Gross profit is before selling fees, overhead, and sales taxes. Per-unit rounding can cause a few cents of difference between the total markup and gross profit.
+
+For the EC$463.92 camera, **25% markup → EC$579.90 selling price**, with EC$115.98 estimated gross profit. **EC$100 fixed markup → EC$563.92 selling price**. These figures are in XCD, and markup does not change import duties or the landed total. Amounts allow two decimal places; percentages allow four. Markup inputs and results are kept in drafts, saved snapshots, copied summaries, and JSON exports. Earlier saved estimates remain readable with no markup applied.
+
 ## Starting assumptions — confirm before use
 
 These are illustrative settings derived from the user's example, **not independently verified West Tech tariffs or official Customs rules**:

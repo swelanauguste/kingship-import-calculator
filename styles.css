@@ -3,3 +3,4 @@
 
 /* Let number inputs shrink inside a narrow Chrome side panel. */
 input,select,textarea,.grid>div{min-width:0}
+.pricing-card{background:#edf3e3;border-color:#cddabb}.pricing-card .eyebrow{color:#667a4e;font-size:8px}.selling-price{font-size:32px;font-weight:650;letter-spacing:-1px;margin:10px 0 16px}.pricing-card dl{margin:0}.pricing-card dl>div{display:flex;justify-content:space-between;gap:12px;margin:12px 0;font-size:11px;line-height:1.5}.pricing-card dt{color:#65745a}.pricing-card dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}

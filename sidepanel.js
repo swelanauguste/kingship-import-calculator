@@ -19,7 +19,7 @@ let pendingCapture = null;
 let toastTimer;
 let draftTimer;
 let storageQueue = Promise.resolve();
-const fields = ['title', 'price', 'quantity', 'shipping', 'usTax', 'url', 'weight', 'weightUnit', 'category'];
+const fields = ['title', 'price', 'quantity', 'shipping', 'usTax', 'url', 'weight', 'weightUnit', 'category', 'markupType', 'markupValue'];
 const rateFields = ['exchangeRate', 'freightPerLb', 'minimumLb', 'weightIncrement', 'fixedFees', 'insurancePercent'];
 const inputData = () => Object.fromEntries(fields.map(key => [key, $(key).value]));
 const safeUrl = raw => {
@@ -63,12 +63,17 @@ function categoryOptions(selected = $('category').value) {
 }
 
 function setInput(data) {
-  for (const key of fields) $(key).value = data[key] ?? (key === 'quantity' ? '1' : key === 'weightUnit' ? 'lb' : '');
+  const defaults = { quantity: '1', weightUnit: 'lb', markupType: 'none', markupValue: '0' };
+  for (const key of fields) $(key).value = data[key] ?? defaults[key] ?? '';
   update();
 }
 
 function update() {
   const data = inputData();
+  $('markupValue').disabled = data.markupType === 'none';
+  $('markupValue').step = data.markupType === 'amount' ? '0.01' : '0.0001';
+  $('markup-value-label').textContent = data.markupType === 'amount' ? 'Markup per unit (EC$)' : data.markupType === 'percent' ? 'Markup on landed unit cost (%)' : 'Markup value';
+  $('pricing').hidden = true;
   $('warnings').replaceChildren();
   $('warnings').hidden = true;
   try {
@@ -80,6 +85,15 @@ function update() {
     $('freight-total').textContent = money(result.freight);
     $('fees-total').textContent = money(result.fees);
     $('duties-total').textContent = money(result.duties);
+    if (result.pricing.type !== 'none') {
+      $('pricing').hidden = false;
+      $('selling-price').textContent = money(result.pricing.sellingPrice);
+      $('unit-cost').textContent = money(result.pricing.unitCost);
+      $('markup-detail').textContent = result.pricing.type === 'percent' ? `Markup / unit · ${result.pricing.value}%` : 'Fixed markup / unit';
+      $('markup-per-unit').textContent = money(result.pricing.markupPerUnit);
+      $('selling-total').textContent = money(result.pricing.sellingTotal);
+      $('gross-profit').textContent = money(result.pricing.profit);
+    }
     $('tax-detail').textContent = `${result.category.rate}% applied to ${money(result.taxBase)}. US$1 = EC$${settings.exchangeRate}.`;
     $('weight-hint').textContent = `${Number(result.weightLb.toFixed(3))} lb entered → ${Number(result.billedLb.toFixed(3))} lb billed. Weight covers the whole shipment.`;
     const warnings = [...result.warnings];
@@ -171,6 +185,11 @@ function renderSaved() {
       try { const next = saved.filter(item => item.id !== entry.id); await persist({ saved: next }); saved = next; renderSaved(); toast('Saved estimate deleted.'); } catch { remove.disabled = false; toast('Could not delete the saved estimate.'); }
     };
     row.append(recalc, copy, remove); card.append(title, amount, detail, rate);
+    if (entry.result.pricing && entry.result.pricing.type !== 'none') {
+      const pricing = document.createElement('p');
+      pricing.textContent = `Sell / unit: ${money(entry.result.pricing.sellingPrice)} · Gross profit: ${money(entry.result.pricing.profit)}`;
+      card.append(pricing);
+    }
     const url = safeUrl(entry.input.url);
     if (url) { const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'saved-link'; link.textContent = 'Open product ↗'; card.append(link); }
     card.append(row); $('saved-list').append(card);

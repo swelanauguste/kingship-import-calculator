@@ -1,0 +1,11 @@
+[
+  {"name":"camera percentage","total":"463.92","quantity":1,"type":"percent","value":"25","unit_cost":"463.92","markup_per_unit":"115.98","selling_price":"579.90","selling_total":"579.90","profit":"115.98"},
+  {"name":"camera fixed amount","total":"463.92","quantity":1,"type":"amount","value":"100","unit_cost":"463.92","markup_per_unit":"100.00","selling_price":"563.92","selling_total":"563.92","profit":"100.00"},
+  {"name":"fixed markup applies to every unit","total":"100.00","quantity":3,"type":"amount","value":"10","unit_cost":"33.33","markup_per_unit":"10.00","selling_price":"43.33","selling_total":"129.99","profit":"29.99"},
+  {"name":"percentage uses rounded landed unit cost","total":"100.00","quantity":3,"type":"percent","value":"25","unit_cost":"33.33","markup_per_unit":"8.33","selling_price":"41.66","selling_total":"124.98","profit":"24.98"},
+  {"name":"half-cent markup rounds up","total":"2.01","quantity":1,"type":"percent","value":"50","unit_cost":"2.01","markup_per_unit":"1.01","selling_price":"3.02","selling_total":"3.02","profit":"1.01"},
+  {"name":"half-cent unit allocation rounds up","total":"418.15","quantity":2,"type":"amount","value":"0.01","unit_cost":"209.08","markup_per_unit":"0.01","selling_price":"209.09","selling_total":"418.18","profit":"0.03"},
+  {"name":"fractional percent","total":"100.00","quantity":1,"type":"percent","value":"12.3456","unit_cost":"100.00","markup_per_unit":"12.35","selling_price":"112.35","selling_total":"112.35","profit":"12.35"},
+  {"name":"no markup ignores a previous amount","total":"463.92","quantity":1,"type":"none","value":"25","unit_cost":"463.92","markup_per_unit":"0.00","selling_price":"463.92","selling_total":"463.92","profit":"0.00"},
+  {"name":"zero percent","total":"100.00","quantity":1,"type":"percent","value":"0","unit_cost":"100.00","markup_per_unit":"0.00","selling_price":"100.00","selling_total":"100.00","profit":"0.00"}
+]
