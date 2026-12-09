@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>kingship · Import calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="sidepanel.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand-mark" aria-hidden="true">K<span>↗</span></div>
+    <div><strong>kingship</strong><span class="brand-sub">Your landed-cost companion</span></div>
+    <span class="country">LC <span aria-hidden="true">✦</span></span>
+  </header>
+  <nav class="tabs" aria-label="Calculator sections">
+    <button class="tab active" data-view="calculator" aria-current="page">Calculate</button>
+    <button class="tab" data-view="saved">Saved <span id="saved-count">0</span></button>
+    <button class="tab" data-view="settings">Settings</button>
+  </nav>
+  <main>
+    <section id="view-calculator">
+      <div class="section-intro"><div><span class="eyebrow">FROM CART TO CARIBBEAN</span><h1>Know the full cost.</h1></div><span class="local-pill">USD → XCD</span></div>
+      <button id="capture" class="capture-button"><span aria-hidden="true">⊕</span> Read current product page <span aria-hidden="true">↗</span></button>
+      <p id="preview-note" class="muted" hidden>Browser preview · page capture is available after installing the extension.</p>
+      <aside id="capture-preview" class="capture-preview" hidden>
+        <span class="eyebrow">FOUND ON THIS PAGE</span><strong id="capture-title"></strong><p id="capture-note"></p>
+        <div class="button-row"><button id="apply-capture" class="small-button primary">Use product</button><button id="dismiss-capture" class="small-button">Dismiss</button></div>
+      </aside>
+      <form id="estimate-form" novalidate>
+        <div class="card">
+          <div class="card-heading"><h2><span class="step">01</span> The purchase</h2><button type="button" id="load-example" class="text-button">Try example</button></div>
+          <label for="title">Product name <span class="optional">optional</span></label>
+          <input id="title" name="title" type="text" maxlength="300" placeholder="What are you bringing home?">
+          <div class="grid purchase-grid">
+            <div><label for="price">Unit price <span class="unit">USD</span></label><input id="price" name="price" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+            <div><label for="quantity">Quantity</label><input id="quantity" name="quantity" type="number" min="1" step="1" inputmode="numeric" value="1" required></div>
+          </div>
+          <div class="grid">
+            <div><label for="shipping">U.S. shipping <span class="unit">USD</span></label><input id="shipping" name="shipping" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unknown"></div>
+            <div><label for="usTax">U.S. sales tax <span class="unit">USD</span></label><input id="usTax" name="usTax" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unknown"></div>
+          </div>
+          <p class="field-note">Shipping and tax are totals for the whole purchase. Enter 0 to confirm no charge; blanks are estimated as 0.</p>
+          <label for="url">Product link <span class="optional">optional</span></label>
+          <input id="url" name="url" type="url" placeholder="https://…">
+        </div>
+        <div class="card">
+          <div class="card-heading"><h2><span class="step">02</span> The journey</h2><span class="tag">AIR FREIGHT</span></div>
+          <label for="weight">Packaged shipping weight</label>
+          <div class="weight-row"><input id="weight" name="weight" type="number" min="0.001" step="any" inputmode="decimal" placeholder="0.00" required><select id="weightUnit" name="weightUnit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></div>
+          <p id="weight-hint" class="field-note">Use the packed weight of the whole shipment, including outer packaging.</p>
+          <label for="category">Import category</label>
+          <select id="category" name="category" required><option value="">Choose a category</option></select>
+          <p class="field-note">Category rates are estimates. Manage them in Settings.</p>
+        </div>
+      </form>
+      <section class="result-card" aria-labelledby="result-label">
+        <div class="result-top"><span id="result-label" class="eyebrow">ESTIMATED LANDED COST</span><span class="estimate-tag">ESTIMATE</span></div>
+        <div id="total" class="total">EC$<span>—</span></div>
+        <p id="budget" class="budget">A little clarity before you buy.</p>
+        <div id="breakdown" hidden>
+          <dl><div><dt>Purchase + U.S. costs</dt><dd id="goods-total"></dd></div><div><dt id="freight-label">Air freight</dt><dd id="freight-total"></dd></div><div><dt>Handling + insurance</dt><dd id="fees-total"></dd></div><div><dt>Estimated duties + taxes</dt><dd id="duties-total"></dd></div></dl>
+          <p id="tax-detail" class="result-note"></p>
+        </div>
+        <p id="calculation-hint" class="result-note">Enter a price, weight, and category to get started.</p>
+      </section>
+      <div id="warnings" class="assumptions" hidden></div>
+      <div class="actions"><button id="save" class="primary" disabled>Save estimate</button><button id="copy" class="secondary" disabled>Copy summary</button></div>
+      <button id="reset" class="text-button reset-button">Clear purchase</button>
+      <p class="disclaimer">A budget estimate, not a Customs assessment. Final charges may vary with packaging, classification, and carrier rules.</p>
+    </section>
+    <section id="view-saved" hidden>
+      <div class="section-intro"><div><span class="eyebrow">YOUR SHORTLIST</span><h1>Bring the best home.</h1></div></div>
+      <p class="muted">Saved on this device with a snapshot of the rates used.</p>
+      <div id="saved-list"></div>
+      <button id="export" class="secondary full-width" hidden>Export saved estimates</button>
+    </section>
+    <section id="view-settings" hidden>
+      <div class="section-intro"><div><span class="eyebrow">MAKE IT YOURS</span><h1>The numbers behind it.</h1></div></div>
+      <div class="notice">Starting rates reproduce your example. They are not independently verified West Tech tariffs. Confirm them before relying on an estimate.</div>
+      <form id="settings-form">
+        <div class="card"><div class="card-heading"><h2>Currency + air freight</h2></div>
+          <label for="exchangeRate">EC$ per US$1</label><input id="exchangeRate" name="exchangeRate" type="number" min="0.0001" step="any" required>
+          <div class="grid"><div><label for="freightPerLb">EC$ per billed lb</label><input id="freightPerLb" name="freightPerLb" type="number" min="0" step="any" required></div><div><label for="minimumLb">Minimum lb</label><input id="minimumLb" name="minimumLb" type="number" min="0" step="any" required></div></div>
+          <label for="weightIncrement">Round weight up to nearest (lb)</label><input id="weightIncrement" name="weightIncrement" type="number" min="0.001" step="any" required>
+          <p class="field-note">Actual-weight air freight only. For dimensional billing, enter the carrier's chargeable weight in the calculator.</p>
+        </div>
+        <div class="card"><div class="card-heading"><h2>Fees + tax assumptions</h2></div>
+          <label for="fixedFees">Fixed handling + basic insurance <span class="unit">EC$</span></label><input id="fixedFees" name="fixedFees" type="number" min="0" step="any" required>
+          <label for="insurancePercent">Additional insurance (% of purchase in EC$)</label><input id="insurancePercent" name="insurancePercent" type="number" min="0" step="any" required>
+          <label for="taxBase">Apply combined category rate to</label><select id="taxBase" name="taxBase"><option value="goods">Purchase + U.S. costs</option><option value="goods-freight">Purchase + U.S. costs + freight</option><option value="goods-freight-fees">Purchase + U.S. costs + freight + fees</option></select>
+          <p class="field-note">A combined percentage is a budgeting shortcut. It does not model individual Customs levies, exemptions, or thresholds.</p>
+        </div>
+        <div class="card"><div class="card-heading"><h2>Import categories</h2><button type="button" id="add-category" class="text-button">+ Add</button></div><p class="field-note">Name · combined estimated rate (%)</p><div id="category-editor"></div></div>
+        <div class="card"><div class="card-heading"><h2>Rate reference</h2></div><label for="source">Source or notes</label><textarea id="source" name="source" rows="3" maxlength="2000"></textarea><label for="checkedDate">Date you confirmed these settings</label><input id="checkedDate" name="checkedDate" type="date"><p class="field-note">Leave blank while the rates are unconfirmed.</p><a href="https://app.westtechshipping.com/en/calculator" target="_blank" rel="noopener noreferrer" class="reference-link">Open West Tech calculator ↗</a></div>
+        <button class="primary full-width" type="submit">Save settings</button>
+        <p id="settings-error" class="error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <footer><span class="status-dot"></span> Personal. Local. Yours.</footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
