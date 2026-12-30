@@ -44,6 +44,8 @@
           <p class="field-note">Shipping and tax are totals for the whole purchase. Enter 0 to confirm no charge; blanks are estimated as 0.</p>
           <label for="url">Product link <span class="optional">optional</span></label>
           <input id="url" name="url" type="url" placeholder="https://…">
+          <label for="amazonFee"><input type="checkbox" id="amazonFee" name="amazonFee"> Amazon US exchange fee (1%)</label>
+          <p class="field-note">Applies to the checkout total including U.S. shipping and tax. Turn off if already included in your exchange rate.</p>
         </div>
         <div class="card">
           <div class="card-heading"><h2><span class="step">02</span> The journey</h2><span class="tag">AIR FREIGHT</span></div>
@@ -68,7 +70,7 @@
         <div id="total" class="total">EC$<span>—</span></div>
         <p id="budget" class="budget">A little clarity before you buy.</p>
         <div id="breakdown" hidden>
-          <dl><div><dt>Purchase + U.S. costs</dt><dd id="goods-total"></dd></div><div><dt id="freight-label">Air freight</dt><dd id="freight-total"></dd></div><div><dt>Handling + insurance</dt><dd id="fees-total"></dd></div><div><dt>Estimated duties + taxes</dt><dd id="duties-total"></dd></div></dl>
+          <dl><div><dt>Purchase + U.S. costs</dt><dd id="goods-total"></dd></div><div id="exchange-row" hidden><dt>Amazon US exchange fee (1%)</dt><dd id="exchange-total"></dd></div><div><dt id="freight-label">Air freight</dt><dd id="freight-total"></dd></div><div><dt>Handling + insurance</dt><dd id="fees-total"></dd></div><div><dt>Estimated duties + taxes</dt><dd id="duties-total"></dd></div></dl>
           <p id="tax-detail" class="result-note"></p>
         </div>
         <p id="calculation-hint" class="result-note">Enter a price, weight, and category to get started.</p>

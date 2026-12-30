@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SETTINGS, calculate, validateSettings, summary, roundMoney } from '../calculator.js';
+import { DEFAULT_SETTINGS, calculate, validateSettings, summary, roundMoney, isAmazonUS } from '../calculator.js';
 
 const example = { title: 'IPEVO V4K', price: '108.55', quantity: '1', shipping: '0', usTax: '0', weight: '1.88', weightUnit: 'lb', category: 'camera' };
 const settings = overrides => ({ ...structuredClone(DEFAULT_SETTINGS), ...overrides });
@@ -92,4 +92,19 @@ test('copied summary includes exact total, rounded-up budget, and assumptions', 
   assert.match(text, /unconfirmed/);
   assert.match(text, /final carrier charges and Customs assessment may differ/);
   assert.match(text, /https:\/\/example.com\/product/);
+});
+
+test('Amazon US links default to the exchange fee only on amazon.com hosts', () => {
+  for (const link of ['https://amazon.com', 'https://www.amazon.com/dp/123']) assert.ok(isAmazonUS(link));
+  for (const link of ['', 'https://amazon.ca', 'https://amazon.com.example.org', 'https://fakeamazon.com']) assert.equal(isAmazonUS(link), false);
+});
+
+test('Amazon exchange fee applies once to checkout and leaves import charges unchanged', () => {
+  const input = { ...example, price: '50', quantity: '2', shipping: '5', usTax: '3', amazonFee: true };
+  const result = calculate(input, DEFAULT_SETTINGS);
+  const without = calculate({ ...input, amazonFee: false }, DEFAULT_SETTINGS);
+  assert.equal(result.exchangeFee, 2.93);
+  assert.equal(result.duties, without.duties);
+  assert.equal(result.total, roundMoney(without.total + 2.93));
+  assert.ok(summary(input, result, DEFAULT_SETTINGS).includes('Amazon US exchange fee (1%): EC$2.93'));
 });

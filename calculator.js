@@ -1,6 +1,15 @@
 // Calculation rules are deliberately separate from Chrome and the interface.
 // Categories and combined rates supplied by the user.
-export const CATEGORY_REVISION = 1;
+export const CATEGORY_REVISION = 2;
+const serviceCategory = { id: 'service-vat-health', name: 'Service charge, VAT & health levy', rate: 25 };
+
+export function rateDescription(category) {
+  if (category.id === serviceCategory.id && category.rate === serviceCategory.rate) {
+    return '25% (10% service charge + 12.5% VAT + 2.5% health levy)';
+  }
+  return `${category.rate}%`;
+}
+
 export const IMPORT_CATEGORIES = [
   { id: 'laptops', name: 'Laptops', rate: 6 },
   { id: 'tablets', name: 'Tablets', rate: 6 },
@@ -26,7 +35,8 @@ export const IMPORT_CATEGORIES = [
   { id: 'nebulizers', name: 'Nebulizers', rate: 34 },
   { id: 'security-cameras', name: 'Security cameras', rate: 44.25 },
   { id: 'refrigerators', name: 'Refrigerators', rate: 44.25 },
-  { id: 'air-conditioners', name: 'Air conditioners', rate: 44.25 }
+  { id: 'air-conditioners', name: 'Air conditioners', rate: 44.25 },
+  serviceCategory
 ];
 
 export const DEFAULT_SETTINGS = {
@@ -51,10 +61,11 @@ export function upgradeCategories(settings) {
   if (settings.categoryRevision >= CATEGORY_REVISION) return settings;
   const next = structuredClone(settings);
   const existingIds = new Set(next.categories.map(category => category.id));
+  const additions = settings.categoryRevision === 1 ? [serviceCategory] : IMPORT_CATEGORIES;
   const camera = next.categories.find(category => category.id === 'camera');
-  if (camera?.name === 'Digital Camera (example)') camera.name = 'Digital cameras';
+  if (!settings.categoryRevision && camera?.name === 'Digital Camera (example)') camera.name = 'Digital cameras';
   // Keep existing rates, custom categories, and stable IDs used by saved drafts.
-  next.categories.push(...structuredClone(IMPORT_CATEGORIES.filter(category => !existingIds.has(category.id))));
+  next.categories.push(...structuredClone(additions.filter(category => !existingIds.has(category.id))));
   next.categoryRevision = CATEGORY_REVISION;
   return next;
 }
@@ -107,6 +118,14 @@ export function calculatePricing(total, quantity, type = 'none', rawValue = 0) {
   };
 }
 
+export function isAmazonUS(link) {
+  try {
+    const url = new URL(link);
+    return ['http:', 'https:'].includes(url.protocol) &&
+      (url.hostname === 'amazon.com' || url.hostname.endsWith('.amazon.com'));
+  } catch { return false; }
+}
+
 export function calculate(input, settings) {
   validateSettings(settings);
   const number = (key, optional = false) => {
@@ -128,13 +147,14 @@ export function calculate(input, settings) {
   const goodsUsd = price * quantity + shipping + usTax;
   // Round each displayed charge to cents, then sum those exact charges.
   const goods = roundMoney(goodsUsd * settings.exchangeRate);
+  const exchangeFee = input.amazonFee ? roundMoney(goods / 100) : 0;
   const weightLb = input.weightUnit === 'kg' ? weight * 2.2046226218 : weight;
   const billedLb = Math.ceil(Math.max(weightLb, settings.minimumLb) / settings.weightIncrement - 1e-10) * settings.weightIncrement;
   const freight = roundMoney(billedLb * settings.freightPerLb);
   const fees = roundMoney(settings.fixedFees + goods * settings.insurancePercent / 100);
   const taxBase = roundMoney(goods + (settings.taxBase !== 'goods' ? freight : 0) + (settings.taxBase === 'goods-freight-fees' ? fees : 0));
   const duties = roundMoney(taxBase * category.rate / 100);
-  const total = roundMoney(goods + freight + fees + duties);
+  const total = roundMoney(goods + freight + fees + duties + exchangeFee);
   if (![goodsUsd, weightLb, billedLb, goods, freight, fees, duties, total].every(Number.isFinite)) throw new Error('These values are too large to calculate.');
   const warnings = [];
   if (input.shipping === '' || input.shipping == null) warnings.push('U.S. shipping is unknown; US$0 included.');
@@ -142,7 +162,7 @@ export function calculate(input, settings) {
   if (!settings.checkedDate) warnings.push('Rate settings have no confirmation date. The starting rates are illustrative.');
   if (category.rate === 0) warnings.push('This category has a 0% tax estimate. Confirm that this applies.');
   const pricing = calculatePricing(total, quantity, input.markupType || 'none', input.markupValue || 0);
-  return { goodsUsd, goods, weightLb, billedLb, freight, fees, taxBase, duties, total, pricing, category: { ...category }, warnings };
+  return { goodsUsd, goods, exchangeFee, weightLb, billedLb, freight, fees, taxBase, duties, total, pricing, category: { ...category }, warnings };
 }
 
 export function summary(input, result, settings) {
@@ -150,9 +170,10 @@ export function summary(input, result, settings) {
     `Budget about EC$${Math.ceil(result.total)} landed for ${input.title || 'this item'}.`,
     '',
     `Merchandise + U.S. shipping/tax (US$${result.goodsUsd.toFixed(2)}): ${money(result.goods)}`,
+    ...(result.exchangeFee != null && input.amazonFee ? [`Amazon US exchange fee (1%): ${money(result.exchangeFee)}`] : []),
     `Freight (${result.billedLb.toFixed(2)} lb billed): ${money(result.freight)}`,
     `Handling and insurance: ${money(result.fees)}`,
-    `Estimated duties and taxes (${result.category.name}, ${result.category.rate}%): ${money(result.duties)}`,
+    `Estimated duties and taxes (${result.category.name}, ${rateDescription(result.category)}): ${money(result.duties)}`,
     `Estimated landed total: ${money(result.total)}`,
     ...(result.pricing && result.pricing.type !== 'none' ? [
       `Landed cost per unit: ${money(result.pricing.unitCost)}`,

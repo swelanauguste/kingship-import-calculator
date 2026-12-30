@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, CATEGORY_REVISION, upgradeCategories, calculate, validateSettings, money, summary } from './calculator.js';
+import { DEFAULT_SETTINGS, CATEGORY_REVISION, upgradeCategories, calculate, validateSettings, money, summary, rateDescription, isAmazonUS } from './calculator.js';
 
 const $ = id => document.getElementById(id);
 const isExtension = Boolean(globalThis.chrome?.runtime?.id);
@@ -21,7 +21,10 @@ let draftTimer;
 let storageQueue = Promise.resolve();
 const fields = ['title', 'price', 'quantity', 'shipping', 'usTax', 'url', 'weight', 'weightUnit', 'category', 'markupType', 'markupValue'];
 const rateFields = ['exchangeRate', 'freightPerLb', 'minimumLb', 'weightIncrement', 'fixedFees', 'insurancePercent'];
-const inputData = () => Object.fromEntries(fields.map(key => [key, $(key).value]));
+const inputData = () => ({
+  ...Object.fromEntries(fields.map(key => [key, $(key).value])),
+  amazonFee: $('amazonFee').checked
+});
 const safeUrl = raw => {
   try { const url = new URL(raw); return ['http:', 'https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; }
 };
@@ -64,6 +67,7 @@ function categoryOptions(selected = $('category').value) {
 
 function setInput(data) {
   const defaults = { quantity: '1', weightUnit: 'lb', markupType: 'none', markupValue: '0' };
+  $('amazonFee').checked = data.amazonFee ?? isAmazonUS(data.url);
   for (const key of fields) $(key).value = data[key] ?? defaults[key] ?? '';
   update();
 }
@@ -80,6 +84,8 @@ function update() {
     result = calculate(data, settings);
     $('total').textContent = money(result.total);
     $('budget').textContent = `Budget about EC$${Math.ceil(result.total).toLocaleString('en-US')} to bring it home.`;
+    $('exchange-row').hidden = !data.amazonFee;
+    $('exchange-total').textContent = money(result.exchangeFee);
     $('goods-total').textContent = money(result.goods);
     $('freight-label').textContent = `Air freight · ${Number(result.billedLb.toFixed(3))} lb billed`;
     $('freight-total').textContent = money(result.freight);
@@ -94,7 +100,7 @@ function update() {
       $('selling-total').textContent = money(result.pricing.sellingTotal);
       $('gross-profit').textContent = money(result.pricing.profit);
     }
-    $('tax-detail').textContent = `${result.category.rate}% applied to ${money(result.taxBase)}. US$1 = EC$${settings.exchangeRate}.`;
+    $('tax-detail').textContent = `${rateDescription(result.category)} applied to ${money(result.taxBase)}. US$1 = EC$${settings.exchangeRate}.`;
     $('weight-hint').textContent = `${Number(result.weightLb.toFixed(3))} lb entered → ${Number(result.billedLb.toFixed(3))} lb billed. Weight covers the whole shipment.`;
     const warnings = [...result.warnings];
     if (data.url && !safeUrl(data.url)) warnings.push('The product link is invalid and will not be saved.');
@@ -198,7 +204,8 @@ function renderSaved() {
 
 for (const tab of document.querySelectorAll('[data-view]')) tab.addEventListener('click', () => view(tab.dataset.view));
 $('estimate-form').addEventListener('submit', event => event.preventDefault());
-$('estimate-form').addEventListener('input', () => {
+$('estimate-form').addEventListener('input', event => {
+  if (event.target === $('url')) $('amazonFee').checked = isAmazonUS(event.target.value);
   update(); clearTimeout(draftTimer);
   draftTimer = setTimeout(() => { saveDraft().catch(() => toast('Could not save your draft.')); }, 250);
 });

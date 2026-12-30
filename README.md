@@ -15,6 +15,7 @@ Requires Chrome 116 or newer. No compilation or `npm install` is needed. After c
 ## Use it
 
 - **Calculate:** enter unit price in USD, quantity, total U.S. shipping/tax, packaged weight for the entire shipment, and an import category. Results update as you type. Enter **0** to confirm free shipping or no sales tax; blank fields are explicitly labeled unknown and counted as zero.
+- **Amazon US exchange fee** defaults on for amazon.com links. The optional 1% estimate applies to the converted checkout total including U.S. shipping and sales tax. It increases landed cost without changing the import tax base or insurance. Turn it off if your rate already includes the fee.
 - **Read current product page:** captures the title, a clean product URL, and an unambiguous USD price where available. Click **Use product** to apply the capture. This clears previous checkout costs, quantity, category, and weight. Confirm the selected variant and checkout amounts yourself.
 - **Settings:** edit the USD/XCD conversion rate, air freight rate, minimum and rounding increment, handling/basic insurance, optional extra insurance, tax base, and categories. Add a source and date when you confirm the settings. Press **Save settings** to apply changes.
 - **Save estimate:** keeps the purchase, breakdown, and a snapshot of the rates used. **Copy** in Saved uses that snapshot; **Recalculate** loads the purchase with your current settings, preserving the saved original. Delete individual entries or export them as JSON. Export is a readable backup; this version has no import/restore interface.
@@ -57,6 +58,9 @@ The category menu includes these user-supplied combined estimates, with a separa
 | 21.75% | Webcams, scanners, servers, network switches, solar panels, air fryers, incubators |
 | 34% | Blood pressure monitors, nebulizers |
 | 44.25% | Security cameras, refrigerators, air conditioners |
+| 25% | Service charge, VAT & health levy |
+
+The 25% option combines a 10% service charge, 12.5% VAT and a 2.5% health levy on the same configured tax base. It replaces the other category rate for that estimate. The calculator rounds the combined charge once.
 
 On upgrading from version 1.0, missing categories are added automatically. Existing custom categories, edited rates, saved estimates, and other settings are preserved. Subsequent category deletions are respected.
 
